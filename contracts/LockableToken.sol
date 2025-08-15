@@ -12,10 +12,11 @@ contract LockableToken is ERC20 {
         _mint(msg.sender, initialSupply);
     }
 
-    function lockTokens(uint256 untilTimestamp) external {
-        require(balanceOf(msg.sender) > 0, "No tokens to lock");
-        require(untilTimestamp > block.timestamp, "Unlock time must be in future");
-        lockUntil[msg.sender] = untilTimestamp;
+    function lockTokens(uint256 amount, uint256 unlockTimestamp) external {
+        require(balanceOf(msg.sender) >= amount, "Not enough balance");
+        require(unlockTimestamp > block.timestamp, "Unlock time must be in the future");
+        lockUntil[msg.sender] = unlockTimestamp;
+        _transfer(msg.sender, address(this), amount);
     }
 
     function transfer(address to, uint256 amount) public override returns (bool) {
